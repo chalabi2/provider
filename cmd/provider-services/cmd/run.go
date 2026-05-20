@@ -835,6 +835,18 @@ func doRunCmd(ctx context.Context, cmd *cobra.Command, _ []string) error {
 
 	ctx = context.WithValue(ctx, fromctx.CtxKeyAccountQuerier, accQuerier)
 
+	snapshotPayloadClock := func() time.Time {
+		statusResult, err := cctx.Client.Status(ctx)
+		if err == nil && statusResult != nil {
+			blockTime := statusResult.SyncInfo.LatestBlockTime
+			if !blockTime.IsZero() {
+				return blockTime.UTC()
+			}
+		}
+
+		return time.Now().UTC()
+	}
+
 	snapshotMaterial, err := aepinventory.NewClusterMaterialSource(aepinventory.ClusterMaterialSourceConfig{
 		Status:          service.ClusterService(),
 		SoftwareVersion: version.Version,
@@ -847,7 +859,7 @@ func doRunCmd(ctx context.Context, cmd *cobra.Command, _ []string) error {
 		Source:   snapshotMaterial,
 		Provider: config.ProviderSigner.Address().String(),
 		ChainID:  cctx.ChainID,
-		Now:      time.Now,
+		Now:      snapshotPayloadClock,
 	})
 	if err != nil {
 		return err
