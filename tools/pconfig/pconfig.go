@@ -42,10 +42,16 @@ type BidEngine interface {
 	GetOrdersNextKey(context.Context) ([]byte, error)
 }
 
+type Verification interface {
+	SetSnapshotPosterState(context.Context, []byte) error
+	GetSnapshotPosterState(context.Context) ([]byte, error)
+}
+
 type Storage interface {
 	StorageR
 	StorageW
 	BidEngine() BidEngine
 	InventorySnapshots() inventory.CommittedSnapshotStore
+	Verification() Verification
 	Close() error
 }
