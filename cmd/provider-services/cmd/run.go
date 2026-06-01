@@ -898,10 +898,6 @@ func doRunCmd(ctx context.Context, cmd *cobra.Command, _ []string) error {
 		if err != nil {
 			return err
 		}
-		persistentConfig, err := fromctx.PersistentConfigFromCtx(ctx)
-		if err != nil {
-			return err
-		}
 		posterState, err := aepposter.NewPersistentStateStore(persistentConfig.Verification())
 		if err != nil {
 			return err
