@@ -954,18 +954,18 @@ func TestShouldBidUsesCurrentProviderAttributes(t *testing.T) {
 	}
 	group := dvbeta.Group{GroupSpec: testutil.GroupSpec(t)}
 	group.GroupSpec.Requirements.Attributes = providerRegion("new")
-	bid, err := o.shouldBid(&group)
+	bid, err := o.shouldBid(t.Context(), &group)
 	require.NoError(t, err)
 	require.True(t, bid)
 
 	group.GroupSpec.Requirements.SignedBy.AllOf = []string{scaffold.auditorAddr.String()}
-	bid, err = o.shouldBid(&group)
+	bid, err = o.shouldBid(t.Context(), &group)
 	require.NoError(t, err)
 	require.True(t, bid)
 
 	group.GroupSpec.Requirements.SignedBy.AllOf = nil
 	group.GroupSpec.Requirements.Attributes = providerRegion("old")
-	bid, err = o.shouldBid(&group)
+	bid, err = o.shouldBid(t.Context(), &group)
 	require.NoError(t, err)
 	require.False(t, bid)
 }
