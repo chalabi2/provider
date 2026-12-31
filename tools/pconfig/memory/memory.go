@@ -32,8 +32,13 @@ type bidengine struct {
 	nextkey []byte
 }
 
+type verification struct {
+	snapshotPosterState []byte
+}
+
 type impl struct {
-	closed chan struct{}
+	verification verification
+	closed       chan struct{}
 
 	lock               sync.RWMutex
 	accounts           map[string]account
@@ -56,6 +61,10 @@ func NewMemory() (pconfig.Storage, error) {
 }
 
 func (i *impl) BidEngine() pconfig.BidEngine {
+	return i
+}
+
+func (i *impl) Verification() pconfig.Verification {
 	return i
 }
 
@@ -398,4 +407,27 @@ func inventorySnapshotsEqual(lhs, rhs inventory.Snapshot) bool {
 		bytes.Equal(lhs.Hash, rhs.Hash) &&
 		bytes.Equal(lhs.Signature, rhs.Signature) &&
 		lhs.Provider == rhs.Provider
+}
+
+func (i *impl) SetSnapshotPosterState(_ context.Context, state []byte) error {
+	defer i.lock.Unlock()
+	i.lock.Lock()
+
+	i.verification.snapshotPosterState = append([]byte(nil), state...)
+
+	return nil
+}
+
+func (i *impl) GetSnapshotPosterState(_ context.Context) ([]byte, error) {
+	defer i.lock.RUnlock()
+	i.lock.RLock()
+
+	if len(i.verification.snapshotPosterState) == 0 {
+		return nil, pconfig.ErrNotExists
+	}
+
+	res := make([]byte, len(i.verification.snapshotPosterState))
+	copy(res, i.verification.snapshotPosterState)
+
+	return res, nil
 }
